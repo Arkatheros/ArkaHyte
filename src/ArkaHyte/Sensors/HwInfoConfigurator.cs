@@ -52,7 +52,11 @@ internal static partial class HwInfoConfigurator
 		(Cpu(), new(@"^CPU (Core Voltage|VDDCR_VDD Voltage|VDDCR_VDD Tension) \(SVI3 TFN\)$", RegexOptions.IgnoreCase)),
 		(Cpu(), new(@"^CPU PPT Limit$", RegexOptions.IgnoreCase)),
 		(Cpu(), new(@"^(Average Active Core Count|Nombre moyen de cœurs actifs)$", RegexOptions.IgnoreCase)),
-		(Cpu(), new(@"^Core \d+ (Clock|Horloge) \(perf", RegexOptions.IgnoreCase))
+		(Cpu(), new(@"^Core \d+ (Clock|Horloge) \(perf", RegexOptions.IgnoreCase)),
+		// Game view: frames the game renders (Presented), not the ones the monitor shows (Displayed),
+		// which never exceed its refresh rate
+		(PresentMon(), new(@"^(Framerate|Fréquence d'images) Presented \((avg|1% low)\)$", RegexOptions.IgnoreCase)),
+		(PresentMon(), new(@"^Frame Time Presented \(avg\)$", RegexOptions.IgnoreCase))
 	];
 
 	[GeneratedRegex(@"^CPU \[#\d+\]", RegexOptions.IgnoreCase)]
@@ -60,6 +64,10 @@ internal static partial class HwInfoConfigurator
 
 	[GeneratedRegex(@"^(dGPU|GPU) \[#\d+\]", RegexOptions.IgnoreCase)]
 	private static partial Regex DiscreteGpu();
+
+	// Named after the foreground process ("PresentMon [game.exe]")
+	[GeneratedRegex(@"^PresentMon\b", RegexOptions.IgnoreCase)]
+	private static partial Regex PresentMon();
 
 	/// <summary>Result written for the settings window: what was added, or why nothing was.</summary>
 	public sealed record Result(bool Ok, string? Error, IReadOnlyList<string> Added, int Discovered, string? Backup);

@@ -3156,8 +3156,9 @@
 
 	function startGameSession() {
 		// view: the automatic choice; backgroundSince: when the game lost the focus (0: it has it);
-		// low / reported: the last 1 % low and whether HWiNFO gave it (or it was computed)
-		return { start: Date.now(), lastSeen: 0, view: 'game', backgroundSince: 0, name: '', refreshHz: null, fps: [], fpsSum: 0, fpsCount: 0, low: null, reported: false };
+		// low / reported: the last 1 % low and whether HWiNFO gave it (or it was computed);
+		// peak: the highest framerate of the session, which only widens the dial
+		return { start: Date.now(), lastSeen: 0, view: 'game', backgroundSince: 0, name: '', refreshHz: null, fps: [], fpsSum: 0, fpsCount: 0, peak: 0, low: null, reported: false };
 	}
 
 	function svgElement(parent, name, attributes) {
@@ -3494,9 +3495,11 @@
 			}
 			session.fpsSum += fps;
 			session.fpsCount++;
+			session.peak = Math.max(session.peak, fps);
 		}
-		// Top of the dial: the refresh rate, or a round value above what the game reached
-		const max = session.refreshHz || Math.max(144, Math.ceil(Math.max(0, ...session.fps) / 60) * 60);
+		// Top of the dial: the refresh rate, or a round value above it once the game renders faster
+		const reached = Math.ceil(session.peak / 60) * 60;
+		const max = Math.max(session.refreshHz || 144, session.peak > (session.refreshHz || 144) ? reached : 0);
 		if (max !== dial.max) {
 			buildDial(max);
 			redrawGlide('gameDial');

@@ -21,11 +21,12 @@
 		{ key: 'gpuLoad', name: 'Charge GPU', unit: '%', sensor: /gpu/i, strict: true, labels: [/core load|charge du c/i, /gpu (load|utili)/i, /load|charge|utili/i] },
 		{ key: 'gpuVram', name: 'Mémoire GPU', unit: '%', sensor: /gpu/i, strict: true, labels: [/memory usage|utilisation de la mémoire/i, /memory|mémoire/i] },
 		// HWiNFO's own PresentMon sensor first (no extra tool), RTSS otherwise; only filled in games,
-		// so not counted as missing
-		{ key: 'gpuFps', name: 'FPS en jeu', unit: 'FPS', sensor: /./, labels: [/displayed.*avg|framerate \(displayed\)/i, /displayed/i, /presented/i, /^framerate$/i, /^(framerate|fps)/i, /framerate|fps|images/i], optional: true },
+		// so not counted as missing. Frames the game renders (Presented) before the ones the monitor
+		// shows (Displayed), which never exceed its refresh rate
+		{ key: 'gpuFps', name: 'FPS en jeu', unit: 'FPS', sensor: /./, labels: [/presented.*avg|framerate \(presented\)/i, /presented/i, /displayed.*avg|framerate \(displayed\)/i, /displayed/i, /^framerate$/i, /^(framerate|fps)/i, /framerate|fps|images/i], optional: true },
 		// Game view extras: computed from the framerate when left out
-		{ key: 'gpuFpsLow', name: 'FPS 1 % low', unit: 'FPS', sensor: /./, labels: [/displayed.*1\s?%|1\s?%.*displayed/i, /1\s?%\s*low/i, /1\s?%/i], optional: true },
-		{ key: 'gpuFrameTime', name: 'Temps de frame', unit: 'ms', sensor: /presentmon|rtss/i, labels: [/frame ?time.*displayed.*avg/i, /frame ?time.*displayed/i, /frame ?time|frametime|temps (de |d')?(trame|image|frame)/i], optional: true }
+		{ key: 'gpuFpsLow', name: 'FPS 1 % low', unit: 'FPS', sensor: /./, labels: [/presented.*1\s?%\s*low/i, /presented.*1\s?%|1\s?%.*presented/i, /displayed.*1\s?%|1\s?%.*displayed/i, /1\s?%\s*low/i, /1\s?%/i], optional: true },
+		{ key: 'gpuFrameTime', name: 'Temps de frame', unit: 'ms', sensor: /presentmon|rtss/i, labels: [/frame ?time.*presented.*avg/i, /frame ?time.*displayed.*avg/i, /frame ?time.*presented/i, /frame ?time.*displayed/i, /frame ?time|frametime|temps (de |d')?(trame|image|frame)/i], optional: true }
 	];
 
 	const $ = id => document.getElementById(id);
